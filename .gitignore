@@ -14,7 +14,7 @@ __pycache__/
 venv/
 
 # Jupyter
-.ipynb_checkpoints/
+notebooks/
 
 # System
 .DS_Store
