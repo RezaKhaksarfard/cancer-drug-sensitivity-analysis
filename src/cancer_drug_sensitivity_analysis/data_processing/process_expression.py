@@ -18,6 +18,7 @@ import logging
 import re
 import pandas as pd
 
+from cancer_drug_sensitivity_analysis import config
 
 # ============================================================
 # 1. CONFIGURATION
@@ -202,6 +203,34 @@ def save_expression_matrix(matrix):
 
 def process_expression_data():
 
+    logger.info("=" * 60)
+    logger.info("Starting expression data processing.")
+
+    # Check whether processed data already exists
+    if OUTPUT_FILE.exists() and not config.RECREATE_EXPRESSION_MATRIX:
+
+        logger.info(
+            "Loading existing expression matrix: %s",
+            OUTPUT_FILE
+        )
+
+        matrix = pd.read_parquet(OUTPUT_FILE)
+
+        logger.info(
+            "Loaded expression matrix: %s cell lines, %s genes.",
+            matrix.shape[0],
+            matrix.shape[1] - 1
+        )
+
+        return matrix
+
+    # Process raw data if file does not exist or recreation is requested
+    if config.RECREATE_EXPRESSION_MATRIX:
+        logger.info("Expression matrix recreation requested.")
+
+    else:
+        logger.info("Expression matrix does not exist. Creating it.")
+
     expression = load_expression_data()
 
     expression = select_default_records(expression)
@@ -209,6 +238,9 @@ def process_expression_data():
     matrix = create_expression_matrix(expression)
 
     save_expression_matrix(matrix)
+
+    logger.info("Expression matrix successfully created.")
+    logger.info("=" * 60)
 
     return matrix
 

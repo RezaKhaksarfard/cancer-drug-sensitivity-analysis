@@ -18,6 +18,7 @@ from pathlib import Path
 import logging
 import pandas as pd
 
+from cancer_drug_sensitivity_analysis import config
 
 # ============================================================
 # 1. PROJECT CONFIGURATION
@@ -194,30 +195,51 @@ def save_mutation_matrix(matrix):
 def process_mutation_data():
 
     logger.info("=" * 60)
-    logger.info("Starting DepMap mutation processing.")
+    logger.info("Starting somatic mutation data processing.")
 
-    # Load mutation data
+    output_path = PROCESSED_DIR / "mutation_matrix.parquet"
+
+    # Check whether processed data already exists
+    if output_path.exists() and not config.RECREATE_MUTATION_MATRIX:
+
+        logger.info(
+            "Loading existing mutation matrix: %s",
+            output_path
+        )
+
+        matrix = pd.read_parquet(output_path)
+
+        logger.info(
+            "Loaded mutation matrix: %s cell lines, %s genes.",
+            matrix.shape[0],
+            matrix.shape[1] - 1
+        )
+
+        return matrix
+
+    # Process raw data if file does not exist or recreation is requested
+    if config.RECREATE_MUTATION_MATRIX:
+        logger.info("Mutation matrix recreation requested.")
+
+    else:
+        logger.info("Mutation matrix does not exist. Creating it.")
+
     mut = load_mutation_data()
 
-    # Select default sequencing records
     mut = select_default_records(mut)
 
-    # Generate binary mutation matrix
     matrix = create_mutation_matrix(mut)
 
-    # Save matrix
     output_path = save_mutation_matrix(matrix)
 
-    # Calculate summary statistics
     mutation_entries = (
         matrix.drop(columns="ModelID").sum().sum()
     )
 
-    logger.info("Mutation processing completed successfully.")
+    logger.info("Mutation matrix successfully created.")
     logger.info("Cell lines: %s", matrix.shape[0])
     logger.info("Genes: %s", matrix.shape[1] - 1)
     logger.info("Mutation entries: %s", mutation_entries)
-    logger.info("Matrix dimensions: %s", matrix.shape)
     logger.info("Output: %s", output_path)
     logger.info("=" * 60)
 
