@@ -180,6 +180,49 @@ def save_mutation_matrix(matrix):
     return OUTPUT_FILE
 
 
+def filter_mutation_frequency(mutation_matrix, threshold):
+    """
+    Remove genes with mutation frequency below the threshold.
+
+    Parameters
+    ----------
+    mutation_matrix : pd.DataFrame
+        Rows represent cancer cell lines.
+        Columns represent genes.
+        ModelID identifies each cell line.
+
+    threshold : float
+        Minimum mutation frequency required.
+        Default: 0.01 (1%).
+
+    Returns
+    -------
+    pd.DataFrame
+        Filtered mutation matrix.
+    """
+
+    # Separate gene columns from ModelID
+    gene_columns = mutation_matrix.drop(columns=['ModelID'])
+
+    # Calculate mutation frequency for each gene
+    mutation_frequency = gene_columns.mean(axis=0)
+
+    # Select genes meeting the threshold
+    selected_genes = mutation_frequency[
+        mutation_frequency >= threshold
+    ].index
+
+    # Preserve ModelID and selected genes
+    filtered_matrix = mutation_matrix[
+        ['ModelID'] + list(selected_genes)
+    ]
+
+    print(f"Original number of genes: {gene_columns.shape[1]}")
+    print(f"Remaining number of genes: {len(selected_genes)}")
+    print(f"Removed genes: {gene_columns.shape[1] - len(selected_genes)}")
+
+    return filtered_matrix
+
 # ============================================================
 # 6. MAIN PROCESSING PIPELINE
 # ============================================================
@@ -219,6 +262,10 @@ def process_mutation_data():
     mut = select_default_records(mut)
 
     matrix = create_mutation_matrix(mut)
+
+    matrix = filter_mutation_frequency(
+        matrix, threshold=config.FREQUENCY_THRESHOLD
+    )
 
     output_path = save_mutation_matrix(matrix)
 
