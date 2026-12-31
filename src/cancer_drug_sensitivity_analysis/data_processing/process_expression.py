@@ -1,18 +1,4 @@
 
-"""
-DepMap Gene Expression Processing
-
-Input:
-    data/raw/OmicsExpressionTPMLogp1HumanProteinCodingGenes.csv
-
-Output:
-    data/processed/expression_matrix.parquet
-
-Rows    = ModelID
-Columns = HugoSymbol
-Values  = log2(TPM + 1)
-"""
-
 from pathlib import Path
 import logging
 import re
@@ -20,9 +6,6 @@ import pandas as pd
 
 from cancer_drug_sensitivity_analysis import config
 
-# ============================================================
-# 1. CONFIGURATION
-# ============================================================
 
 INPUT_FILE = config.EXPRESSION_INPUT_FILE
 OUTPUT_FILE = config.EXPRESSION_OUTPUT_FILE
@@ -35,11 +18,10 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
-# ============================================================
-# 2. LOAD EXPRESSION DATA
-# ============================================================
-
 def load_expression_data():
+    """
+    Load expression data
+    """
 
     logger.info("Loading expression data.")
 
@@ -59,11 +41,10 @@ def load_expression_data():
     return expression
 
 
-# ============================================================
-# 3. SELECT DEFAULT RECORDS
-# ============================================================
-
 def select_default_records(expression):
+    """
+    Select default records
+    """
 
     logger.info("Selecting default sequencing records.")
 
@@ -89,11 +70,10 @@ def select_default_records(expression):
     return expression
 
 
-# ============================================================
-# 4. CREATE EXPRESSION MATRIX
-# ============================================================
-
 def create_expression_matrix(expression):
+    """
+    Create expression matrix
+    """
 
     logger.info("Creating expression matrix.")
 
@@ -168,11 +148,10 @@ def create_expression_matrix(expression):
     return matrix
 
 
-# ============================================================
-# 5. SAVE EXPRESSION MATRIX
-# ============================================================
-
 def save_expression_matrix(matrix):
+    """
+    Save expression matrix
+    """
 
     matrix.to_parquet(
         OUTPUT_FILE,
@@ -184,11 +163,10 @@ def save_expression_matrix(matrix):
     logger.info("Saved: %s", OUTPUT_FILE)
 
 
-# ============================================================
-# 6. MAIN PIPELINE
-# ============================================================
-
 def process_expression_data():
+    """
+    Main pipeline
+    """
 
     logger.info("=" * 60)
     logger.info("Starting expression data processing.")
