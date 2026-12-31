@@ -1,28 +1,10 @@
 
-"""
-Integrate DepMap somatic mutation and gene expression features.
-
-Inputs:
-    data/processed/mutation_matrix.parquet
-    data/processed/expression_matrix.parquet
-
-Output:
-    data/processed/integrated_features.parquet
-
-Rows = ModelID
-Features = mutation and gene expression features
-"""
-
 import logging
 
 import pandas as pd
 
 from cancer_drug_sensitivity_analysis import config
 
-
-# ============================================================
-# 1. PROJECT CONFIGURATION
-# ============================================================
 
 MUTATION_FILE = config.MUTATION_OUTPUT_FILE
 EXPRESSION_FILE = config.EXPRESSION_OUTPUT_FILE
@@ -31,11 +13,10 @@ OUTPUT_FILE = config.INTEGRATED_FEATURES_OUTPUT_FILE
 logger = logging.getLogger(__name__)
 
 
-# ============================================================
-# 2. LOAD PROCESSED MATRICES
-# ============================================================
-
 def load_feature_matrices():
+    """
+    Load processed matrices
+    """
 
     if not MUTATION_FILE.exists():
         raise FileNotFoundError(MUTATION_FILE)
@@ -52,11 +33,10 @@ def load_feature_matrices():
     return mutation, expression
 
 
-# ============================================================
-# 3. VALIDATE MATRICES
-# ============================================================
-
 def validate_feature_matrices(mutation, expression):
+    """
+    Validate data
+    """
 
     for name, matrix in [
         ("mutation", mutation),
@@ -99,11 +79,10 @@ def validate_feature_matrices(mutation, expression):
         )
 
 
-# ============================================================
-# 4. INTEGRATE FEATURES
-# ============================================================
-
 def integrate_features(mutation, expression):
+    """
+    Integrate features
+    """
 
     logger.info("Starting feature integration.")
 
@@ -177,11 +156,10 @@ def integrate_features(mutation, expression):
     return integrated
 
 
-# ============================================================
-# 5. SAVE INTEGRATED FEATURES
-# ============================================================
-
 def save_integrated_features(integrated):
+    """
+    Save intergrated features
+    """
 
     integrated.to_parquet(
         OUTPUT_FILE,
@@ -196,11 +174,10 @@ def save_integrated_features(integrated):
     )
 
 
-# ============================================================
-# 6. MAIN PROCESSING FUNCTION
-# ============================================================
-
 def process_integrated_features():
+    """
+    Main processing function
+    """
 
     logger.info("Starting integrated feature processing.")
 
