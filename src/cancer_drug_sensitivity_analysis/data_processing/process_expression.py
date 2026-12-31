@@ -163,6 +163,41 @@ def save_expression_matrix(matrix: pd.DataFrame) -> None:
     logger.info("Saved: %s", OUTPUT_FILE)
 
 
+def filter_low_variance_genes(
+    matrix: pd.DataFrame
+) -> pd.DataFrame:
+    """
+    Remove genes with low expression variance across cell lines.
+    """
+
+    logger.info("Filtering low-variance genes.")
+
+    gene_columns = matrix.columns.drop("ModelID")
+
+    gene_variances = matrix[gene_columns].var(axis=0)
+
+    selected_genes = gene_variances[
+        gene_variances > config.EXPRESSION_VARIANCE_THRESHOLD
+    ].index
+
+    filtered_matrix = matrix[
+        ["ModelID"] + selected_genes.tolist()
+    ].copy()
+
+    removed_genes = len(gene_columns) - len(selected_genes)
+
+    logger.info(
+        "Variance filtering completed: "
+        "%s genes retained, %s genes removed. "
+        "Threshold: %s.",
+        len(selected_genes),
+        removed_genes,
+        config.EXPRESSION_VARIANCE_THRESHOLD
+    )
+
+    return filtered_matrix
+
+
 def process_expression_data() -> pd.DataFrame:
     """
     Main pipeline
@@ -201,6 +236,8 @@ def process_expression_data() -> pd.DataFrame:
     expression = select_default_records(expression)
 
     matrix = create_expression_matrix(expression)
+
+    matrix = filter_low_variance_genes(matrix)
 
     save_expression_matrix(matrix)
 
