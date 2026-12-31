@@ -1,28 +1,9 @@
 
-"""
-DepMap Somatic Mutation Matrix
-================================
-
-Input:
-    data/raw/OmicsSomaticMutations.csv
-
-Output:
-    data/processed/mutation_matrix.parquet
-
-Rows    = ModelID (cancer cell lines)
-Columns = HugoSymbol (genes)
-Values  = 1 (mutation detected), 0 (no mutation detected)
-"""
-
 from pathlib import Path
 import logging
 import pandas as pd
 
 from cancer_drug_sensitivity_analysis import config
-
-# ============================================================
-# 1. PROJECT CONFIGURATION
-# ============================================================
 
 INPUT_FILE = config.MUTATION_INPUT_FILE
 OUTPUT_FILE = config.MUTATION_OUTPUT_FILE
@@ -37,11 +18,10 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
-# ============================================================
-# 2. LOAD MUTATION DATA
-# ============================================================
-
 def load_mutation_data():
+    """
+    Load mutation data
+    """
 
     if not INPUT_FILE.exists():
         raise FileNotFoundError(INPUT_FILE)
@@ -85,11 +65,10 @@ def load_mutation_data():
     return mut
 
 
-# ============================================================
-# 3. SELECT DEFAULT SEQUENCING RECORDS
-# ============================================================
-
 def select_default_records(mut):
+    """
+    Select default sequencing records
+    """
 
     logger.info("Selecting default sequencing records.")
 
@@ -123,11 +102,10 @@ def select_default_records(mut):
     return mut
 
 
-# ============================================================
-# 4. CREATE BINARY MUTATION MATRIX
-# ============================================================
-
 def create_mutation_matrix(mut):
+    """
+    Create binary mutation matrix
+    """
 
     logger.info("Creating binary mutation matrix.")
 
@@ -160,11 +138,10 @@ def create_mutation_matrix(mut):
     return matrix
 
 
-# ============================================================
-# 5. SAVE MUTATION MATRIX
-# ============================================================
-
 def save_mutation_matrix(matrix):
+    """
+    Save mutation matrix
+    """
 
     logger.info("Saving mutation matrix: %s", OUTPUT_FILE)
 
@@ -183,22 +160,6 @@ def save_mutation_matrix(matrix):
 def filter_mutation_frequency(mutation_matrix, threshold):
     """
     Remove genes with mutation frequency below the threshold.
-
-    Parameters
-    ----------
-    mutation_matrix : pd.DataFrame
-        Rows represent cancer cell lines.
-        Columns represent genes.
-        ModelID identifies each cell line.
-
-    threshold : float
-        Minimum mutation frequency required.
-        Default: 0.01 (1%).
-
-    Returns
-    -------
-    pd.DataFrame
-        Filtered mutation matrix.
     """
 
     # Separate gene columns from ModelID
@@ -223,11 +184,11 @@ def filter_mutation_frequency(mutation_matrix, threshold):
 
     return filtered_matrix
 
-# ============================================================
-# 6. MAIN PROCESSING PIPELINE
-# ============================================================
 
 def process_mutation_data():
+    """
+    Main processing pipeline
+    """
 
     logger.info("=" * 60)
     logger.info("Starting somatic mutation data processing.")
