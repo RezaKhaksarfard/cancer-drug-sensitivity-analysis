@@ -13,7 +13,7 @@ OUTPUT_FILE = config.INTEGRATED_FEATURES_OUTPUT_FILE
 logger = logging.getLogger(__name__)
 
 
-def load_feature_matrices():
+def load_feature_matrices() -> tuple[pd.DataFrame, pd.DataFrame]:
     """
     Load processed matrices
     """
@@ -33,7 +33,9 @@ def load_feature_matrices():
     return mutation, expression
 
 
-def validate_feature_matrices(mutation, expression):
+def validate_feature_matrices(
+    mutation: pd.DataFrame, expression: pd.DataFrame
+    ) -> None:
     """
     Validate data
     """
@@ -79,7 +81,9 @@ def validate_feature_matrices(mutation, expression):
         )
 
 
-def integrate_features(mutation, expression):
+def integrate_features(
+    mutation: pd.DataFrame, expression: pd.DataFrame
+    ) -> pd.DataFrame:
     """
     Integrate features
     """
@@ -156,9 +160,9 @@ def integrate_features(mutation, expression):
     return integrated
 
 
-def save_integrated_features(integrated):
+def save_integrated_features(integrated: pd.DataFrame) -> None:
     """
-    Save intergrated features
+    Save integrated features
     """
 
     integrated.to_parquet(
@@ -174,7 +178,7 @@ def save_integrated_features(integrated):
     )
 
 
-def process_integrated_features():
+def process_integrated_features() -> pd.DataFrame:
     """
     Main processing function
     """
