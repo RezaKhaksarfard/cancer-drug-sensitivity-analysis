@@ -18,7 +18,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
-def load_expression_data():
+def load_expression_data() -> pd.DataFrame:
     """
     Load expression data
     """
@@ -41,7 +41,7 @@ def load_expression_data():
     return expression
 
 
-def select_default_records(expression):
+def select_default_records(expression: pd.DataFrame) -> pd.DataFrame:
     """
     Select default records
     """
@@ -70,7 +70,7 @@ def select_default_records(expression):
     return expression
 
 
-def create_expression_matrix(expression):
+def create_expression_matrix(expression: pd.DataFrame) -> pd.DataFrame:
     """
     Create expression matrix
     """
@@ -148,7 +148,7 @@ def create_expression_matrix(expression):
     return matrix
 
 
-def save_expression_matrix(matrix):
+def save_expression_matrix(matrix: pd.DataFrame) -> None:
     """
     Save expression matrix
     """
@@ -163,7 +163,7 @@ def save_expression_matrix(matrix):
     logger.info("Saved: %s", OUTPUT_FILE)
 
 
-def process_expression_data():
+def process_expression_data() -> pd.DataFrame:
     """
     Main pipeline
     """
