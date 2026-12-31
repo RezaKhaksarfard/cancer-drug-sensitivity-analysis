@@ -24,21 +24,8 @@ from cancer_drug_sensitivity_analysis import config
 # 1. CONFIGURATION
 # ============================================================
 
-PROJECT_ROOT = Path(__file__).resolve().parents[3]
-
-RAW_DIR = PROJECT_ROOT / "data" / "raw"
-PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
-
-PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
-
-INPUT_FILE = (
-    RAW_DIR /
-    "OmicsExpressionTPMLogp1HumanProteinCodingGenes.csv"
-)
-
-OUTPUT_FILE = (
-    PROCESSED_DIR / "expression_matrix.parquet"
-)
+INPUT_FILE = config.EXPRESSION_INPUT_FILE
+OUTPUT_FILE = config.EXPRESSION_OUTPUT_FILE
 
 logging.basicConfig(
     level=logging.INFO,

@@ -24,12 +24,8 @@ from cancer_drug_sensitivity_analysis import config
 # 1. PROJECT CONFIGURATION
 # ============================================================
 
-PROJECT_ROOT = Path(__file__).resolve().parents[3]
-
-RAW_DIR = PROJECT_ROOT / "data" / "raw"
-PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
-
-PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+INPUT_FILE = config.MUTATION_INPUT_FILE
+OUTPUT_FILE = config.MUTATION_OUTPUT_FILE
 
 # Configure logging
 logging.basicConfig(
@@ -47,14 +43,12 @@ logger = logging.getLogger(__name__)
 
 def load_mutation_data():
 
-    filepath = RAW_DIR / "OmicsSomaticMutations.csv"
+    if not INPUT_FILE.exists():
+        raise FileNotFoundError(INPUT_FILE)
 
-    if not filepath.exists():
-        raise FileNotFoundError(filepath)
+    logger.info("Loading mutation dataset: %s", INPUT_FILE)
 
-    logger.info("Loading mutation dataset: %s", filepath)
-
-    mut = pd.read_csv(filepath, low_memory=False)
+    mut = pd.read_csv(INPUT_FILE, low_memory=False)
 
     # Remove unnecessary index columns
     mut = mut.loc[
@@ -172,12 +166,10 @@ def create_mutation_matrix(mut):
 
 def save_mutation_matrix(matrix):
 
-    output_path = PROCESSED_DIR / "mutation_matrix.parquet"
-
-    logger.info("Saving mutation matrix: %s", output_path)
+    logger.info("Saving mutation matrix: %s", OUTPUT_FILE)
 
     matrix.to_parquet(
-        output_path,
+        OUTPUT_FILE,
         engine="pyarrow",
         compression="snappy",
         index=False
@@ -185,7 +177,7 @@ def save_mutation_matrix(matrix):
 
     logger.info("Mutation matrix saved successfully.")
 
-    return output_path
+    return OUTPUT_FILE
 
 
 # ============================================================
@@ -197,17 +189,15 @@ def process_mutation_data():
     logger.info("=" * 60)
     logger.info("Starting somatic mutation data processing.")
 
-    output_path = PROCESSED_DIR / "mutation_matrix.parquet"
-
     # Check whether processed data already exists
-    if output_path.exists() and not config.RECREATE_MUTATION_MATRIX:
+    if OUTPUT_FILE.exists() and not config.RECREATE_MUTATION_MATRIX:
 
         logger.info(
             "Loading existing mutation matrix: %s",
-            output_path
+            OUTPUT_FILE
         )
 
-        matrix = pd.read_parquet(output_path)
+        matrix = pd.read_parquet(OUTPUT_FILE)
 
         logger.info(
             "Loaded mutation matrix: %s cell lines, %s genes.",

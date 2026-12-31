@@ -1,13 +1,20 @@
-"""
-Project configuration parameters.
-"""
+from pathlib import Path
 
-# ============================================================
-# Data processing configuration
-# ============================================================
+# Project directories
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-# Recreate processed gene expression matrix
+RAW_DIR = PROJECT_ROOT / "data" / "raw"
+PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
+
+# Expression data
+EXPRESSION_INPUT_FILE = (
+    RAW_DIR / "OmicsExpressionTPMLogp1HumanProteinCodingGenes.csv"
+)
+EXPRESSION_OUTPUT_FILE = PROCESSED_DIR / "expression_matrix.parquet"
 RECREATE_EXPRESSION_MATRIX = False
 
-# Recreate processed somatic mutation matrix
+
+# Somatic mutation data
+MUTATION_INPUT_FILE = RAW_DIR / "OmicsSomaticMutations.csv"
+MUTATION_OUTPUT_FILE = PROCESSED_DIR / "mutation_matrix.parquet"
 RECREATE_MUTATION_MATRIX = False
