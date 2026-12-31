@@ -18,3 +18,9 @@ RECREATE_EXPRESSION_MATRIX = False
 MUTATION_INPUT_FILE = RAW_DIR / "OmicsSomaticMutations.csv"
 MUTATION_OUTPUT_FILE = PROCESSED_DIR / "mutation_matrix.parquet"
 RECREATE_MUTATION_MATRIX = False
+
+# Integrated data
+INTEGRATED_FEATURES_OUTPUT_FILE = (
+    PROCESSED_DIR / "integrated_features.parquet"
+)
+RECREATE_INTEGRATED_FEATURES = False
