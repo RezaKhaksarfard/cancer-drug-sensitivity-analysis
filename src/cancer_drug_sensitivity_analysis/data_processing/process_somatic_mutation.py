@@ -18,7 +18,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
-def load_mutation_data():
+def load_mutation_data() -> pd.DataFrame:
     """
     Load mutation data
     """
@@ -65,7 +65,7 @@ def load_mutation_data():
     return mut
 
 
-def select_default_records(mut):
+def select_default_records(mut: pd.DataFrame) -> pd.DataFrame:
     """
     Select default sequencing records
     """
@@ -102,7 +102,7 @@ def select_default_records(mut):
     return mut
 
 
-def create_mutation_matrix(mut):
+def create_mutation_matrix(mut: pd.DataFrame) -> pd.DataFrame:
     """
     Create binary mutation matrix
     """
@@ -138,7 +138,7 @@ def create_mutation_matrix(mut):
     return matrix
 
 
-def save_mutation_matrix(matrix):
+def save_mutation_matrix(matrix: pd.DataFrame) -> Path:
     """
     Save mutation matrix
     """
@@ -157,7 +157,9 @@ def save_mutation_matrix(matrix):
     return OUTPUT_FILE
 
 
-def filter_mutation_frequency(mutation_matrix, threshold):
+def filter_mutation_frequency(
+    mutation_matrix: pd.DataFrame, threshold: float
+    ) -> pd.DataFrame:
     """
     Remove genes with mutation frequency below the threshold.
     """
@@ -185,7 +187,7 @@ def filter_mutation_frequency(mutation_matrix, threshold):
     return filtered_matrix
 
 
-def process_mutation_data():
+def process_mutation_data() -> pd.DataFrame:
     """
     Main processing pipeline
     """
