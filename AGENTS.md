@@ -32,3 +32,13 @@ Focus work on production code under `src/` and relevant root-level configuration
 - Read only files relevant to the task and use targeted searches instead of broad exploration.
 - Run code only when needed for validation; do not execute the application for routine inspection.
 - Keep command output and responses concise. Investigate failed commands before retrying, and summarize changes, affected files, and validation results without reproducing whole source files.
+
+## Testing
+- Run relevant tests after making code changes.
+- Run the full test suite after completing a task.
+- Use `pytest -q` to minimize output.
+- Run tests from the repository root with
+  `PYTHONPATH=src .venv/bin/python -m pytest -q`.
+- Place tests under `tests/`, mirroring the source layout where practical.
+- Do not run tests for documentation-only changes.
+- Avoid redundant test executions.
